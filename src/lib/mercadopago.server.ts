@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { isValidPaymentAmount, MERCADOPAGO_WEBHOOK_URL } from "./store-utils";
 
-const GATEWAY_URL = "https://connector-gateway.lovable.dev/mercadopago";
+const MERCADOPAGO_API_URL = "https://api.mercadopago.com";
 
 interface MpRequestInit {
   method?: "GET" | "POST" | "PUT";
@@ -14,23 +14,21 @@ export async function mercadopagoRequest<T = Record<string, unknown>>(
   path: string,
   init: MpRequestInit = {},
 ): Promise<T> {
-  const lovableKey = process.env["LOVABLE_API_KEY"];
-  const connectionKey = process.env["MERCADOPAGO_CONNECTION_KEY"];
-  if (!lovableKey || !connectionKey) {
+  const accessToken = process.env["MERCADOPAGO_ACCESS_TOKEN"];
+  if (!accessToken) {
     throw new Error("Mercado Pago não está configurado neste ambiente.");
   }
 
   const cleanPath = path.startsWith("/") ? path.slice(1) : path;
   const headers: Record<string, string> = {
-    Authorization: `Bearer ${lovableKey}`,
-    "X-Connection-Api-Key": connectionKey,
+    Authorization: `Bearer ${accessToken}`,
     "Content-Type": "application/json",
   };
   if (init.idempotencyKey) {
     headers["X-Idempotency-Key"] = init.idempotencyKey;
   }
 
-  const response = await fetch(`${GATEWAY_URL}/${cleanPath}`, {
+  const response = await fetch(`${MERCADOPAGO_API_URL}/${cleanPath}`, {
     method: init.method ?? "GET",
     headers,
     ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
