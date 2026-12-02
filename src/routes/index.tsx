@@ -22,12 +22,12 @@ export const Route = createFileRoute("/")({
       { title: "Tonny Mods - Loja" },
       {
         name: "description",
-        content: "Compre KEY TRIAL ou KEY STANDARD da Tonny Mods pelo Mercado Pago com geração automática de Key e download do APK.",
+        content: "Adquira suas chaves e baixe o APK com entrega automática após a confirmação do pagamento.",
       },
       { property: "og:title", content: "Tonny Mods - Loja" },
       {
         property: "og:description",
-        content: "Compre KEY TRIAL ou KEY STANDARD da Tonny Mods pelo Mercado Pago com geração automática de Key e download do APK.",
+        content: "Adquira suas chaves e baixe o APK com entrega automática após a confirmação do pagamento.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
