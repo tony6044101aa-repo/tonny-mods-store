@@ -1,0 +1,119 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { ArrowRight, KeyRound } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { loadSavedOrders, type SavedOrderRef } from "./CheckoutModal";
+
+interface OrderLookupModalProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+export function OrderLookupModal({ open, onClose }: OrderLookupModalProps) {
+  const navigate = useNavigate();
+  const [orderCode, setOrderCode] = useState("");
+  const [buyerEmail, setBuyerEmail] = useState("");
+  const [recentOrders, setRecentOrders] = useState<SavedOrderRef[]>([]);
+
+  useEffect(() => {
+    if (open) {
+      setRecentOrders(loadSavedOrders());
+    }
+  }, [open]);
+
+  async function handleLookup(e: React.FormEvent) {
+    e.preventDefault();
+    const code = orderCode.trim().toUpperCase();
+    const email = buyerEmail.trim().toLowerCase();
+    if (code.length < 4) {
+      toast.error("Digite o código do pedido (ex: TM-A1B2C3).");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      toast.error("Informe o e-mail usado na compra.");
+      return;
+    }
+    onClose();
+    await navigate({
+      to: "/pedido/$orderCode",
+      params: { orderCode: code },
+      search: { email },
+    });
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
+      <DialogContent className="max-w-md border-border bg-card text-card-foreground">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 font-[family-name:var(--font-display)] text-2xl font-bold">
+            <KeyRound className="h-5 w-5 text-primary" />
+            Meus Pedidos & Keys
+          </DialogTitle>
+          <DialogDescription>
+            Consulte seu pedido para copiar sua Key ou baixar o APK novamente.
+          </DialogDescription>
+        </DialogHeader>
+
+        {recentOrders.length > 0 && (
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-muted-foreground">Compras recentes neste aparelho</p>
+            <div className="space-y-1.5">
+              {recentOrders.slice(0, 4).map((item) => (
+                <button
+                  key={item.orderCode}
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    void navigate({
+                      to: "/pedido/$orderCode",
+                      params: { orderCode: item.orderCode },
+                      search: { token: item.accessToken },
+                    });
+                  }}
+                  className="flex w-full items-center justify-between rounded-lg border border-border bg-background/60 px-3 py-2 text-left text-sm transition-colors hover:border-primary/60"
+                >
+                  <div>
+                    <p className="font-semibold text-foreground">{item.orderCode}</p>
+                    <p className="text-xs text-muted-foreground">{item.productName}</p>
+                  </div>
+                  <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <form onSubmit={handleLookup} className="space-y-3 border-t border-border pt-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="lookup-code">Código do pedido</Label>
+            <Input
+              id="lookup-code"
+              value={orderCode}
+              onChange={(e) => setOrderCode(e.target.value)}
+              placeholder="Ex: TM-A1B2C3"
+              required
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="lookup-email">E-mail usado na compra</Label>
+            <Input
+              id="lookup-email"
+              type="email"
+              value={buyerEmail}
+              onChange={(e) => setBuyerEmail(e.target.value)}
+              placeholder="voce@email.com"
+              required
+            />
+          </div>
+          <Button type="submit" className="w-full font-semibold">
+            Acessar minha Key & APK
+          </Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

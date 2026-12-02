@@ -14,7 +14,194 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      license_keys: {
+        Row: {
+          created_at: string
+          duration_days: number
+          expires_at: string
+          id: string
+          key_code: string
+          order_id: string
+          product_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          duration_days: number
+          expires_at: string
+          id?: string
+          key_code: string
+          order_id: string
+          product_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          duration_days?: number
+          expires_at?: string
+          id?: string
+          key_code?: string
+          order_id?: string
+          product_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "license_keys_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "license_keys_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          access_token: string
+          attempt_number: number
+          buyer_email: string
+          buyer_name: string
+          created_at: string
+          currency_id: string
+          id: string
+          mp_payment_id: string | null
+          mp_preference_id: string | null
+          mp_status_detail: string | null
+          order_code: string
+          paid_at: string | null
+          payment_method: string
+          pix_expires_at: string | null
+          pix_qr_code: string | null
+          pix_qr_code_base64: string | null
+          product_id: string
+          quantity: number
+          status: string
+          total_amount: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_token: string
+          attempt_number?: number
+          buyer_email: string
+          buyer_name: string
+          created_at?: string
+          currency_id?: string
+          id?: string
+          mp_payment_id?: string | null
+          mp_preference_id?: string | null
+          mp_status_detail?: string | null
+          order_code: string
+          paid_at?: string | null
+          payment_method: string
+          pix_expires_at?: string | null
+          pix_qr_code?: string | null
+          pix_qr_code_base64?: string | null
+          product_id: string
+          quantity?: number
+          status?: string
+          total_amount: number
+          updated_at?: string
+        }
+        Update: {
+          access_token?: string
+          attempt_number?: number
+          buyer_email?: string
+          buyer_name?: string
+          created_at?: string
+          currency_id?: string
+          id?: string
+          mp_payment_id?: string | null
+          mp_preference_id?: string | null
+          mp_status_detail?: string | null
+          order_code?: string
+          paid_at?: string | null
+          payment_method?: string
+          pix_expires_at?: string | null
+          pix_qr_code?: string | null
+          pix_qr_code_base64?: string | null
+          product_id?: string
+          quantity?: number
+          status?: string
+          total_amount?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products: {
+        Row: {
+          apk_download_url: string
+          apk_version: string
+          created_at: string
+          description: string
+          discount_percent: number
+          duration_days: number
+          features: string[]
+          id: string
+          image_url: string
+          is_active: boolean
+          name: string
+          original_price: number
+          price: number
+          slug: string
+          sort_order: number
+          subtitle: string
+        }
+        ComputedFields: never
+        Insert: {
+          apk_download_url: string
+          apk_version?: string
+          created_at?: string
+          description: string
+          discount_percent?: number
+          duration_days: number
+          features?: string[]
+          id?: string
+          image_url: string
+          is_active?: boolean
+          name: string
+          original_price: number
+          price: number
+          slug: string
+          sort_order?: number
+          subtitle: string
+        }
+        Update: {
+          apk_download_url?: string
+          apk_version?: string
+          created_at?: string
+          description?: string
+          discount_percent?: number
+          duration_days?: number
+          features?: string[]
+          id?: string
+          image_url?: string
+          is_active?: boolean
+          name?: string
+          original_price?: number
+          price?: number
+          slug?: string
+          sort_order?: number
+          subtitle?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
