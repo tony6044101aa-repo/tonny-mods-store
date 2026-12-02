@@ -19,12 +19,12 @@ const productsQueryOptions = queryOptions({
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Tonny Mods — Keys & APK com Entrega Automática" },
+      { title: "Tonny Mods - Loja" },
       {
         name: "description",
         content: "Compre KEY TRIAL ou KEY STANDARD da Tonny Mods pelo Mercado Pago com geração automática de Key e download do APK.",
       },
-      { property: "og:title", content: "Tonny Mods — Keys & APK com Entrega Automática" },
+      { property: "og:title", content: "Tonny Mods - Loja" },
       {
         property: "og:description",
         content: "Compre KEY TRIAL ou KEY STANDARD da Tonny Mods pelo Mercado Pago com geração automática de Key e download do APK.",
@@ -100,13 +100,10 @@ function StorefrontPage() {
       />
 
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div className="mb-8 flex flex-col items-center gap-4 text-center">
           <div>
-            <p className="text-xs font-semibold tracking-widest text-gold uppercase">
-              Entrega Automática • Mercado Pago
-            </p>
-            <h1 className="mt-1 font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-              Keys & APK Tonny Mods
+            <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+              Tonny Mods - Loja
             </h1>
           </div>
           <p className="max-w-sm text-sm text-muted-foreground">
