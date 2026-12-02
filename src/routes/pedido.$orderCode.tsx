@@ -21,11 +21,15 @@ import { getOrderStatus, type OrderDeliveryView } from "@/lib/store.functions";
 import { formatBRL } from "@/lib/store-utils";
 
 export const Route = createFileRoute("/pedido/$orderCode")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    token: typeof search["token"] === "string" ? search["token"] : undefined,
-    email: typeof search["email"] === "string" ? search["email"] : undefined,
-    mp_result: typeof search["mp_result"] === "string" ? search["mp_result"] : undefined,
-  }),
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { token?: string; email?: string; mp_result?: string } => {
+    const out: { token?: string; email?: string; mp_result?: string } = {};
+    if (typeof search["token"] === "string") out.token = search["token"];
+    if (typeof search["email"] === "string") out.email = search["email"];
+    if (typeof search["mp_result"] === "string") out.mp_result = search["mp_result"];
+    return out;
+  },
   head: ({ params }) => ({
     meta: [
       { title: `Pedido ${params.orderCode} — Tonny Mods` },

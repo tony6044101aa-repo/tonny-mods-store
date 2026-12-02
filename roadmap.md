@@ -7,5 +7,5 @@
 - [x] Criar camada servidor: Mercado Pago (Pix + Checkout Pro), webhook `/api/public/mercadopago-webhook` e gerador de Keys preparado para integração com `integracao-api-purincash.vercel.app`
 - [x] Criar vitrine estilo bannedsstory.shop (`src/routes/index.tsx`), carrinho lateral, checkout Pix/Cartão e consulta de pedidos
 - [x] Criar página de pedido confirmado (`src/routes/pedido.$orderCode.tsx`) com cópia de Key e download do APK
-- [ ] Verificar build, testes de regras de negócio e preview no navegador
-- [ ] Conectar rota/token exatos do painel `integracao-api-purincash.vercel.app` (aguardando resposta do usuário)
+- [x] Corrigir erros de tipagem na navegação do pedido
+- [ ] Verificar testes, preview no navegador e finalizar integração com `/api/admin/licenses` do painel (pausado por falta de créditos)
