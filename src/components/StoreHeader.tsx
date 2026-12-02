@@ -26,12 +26,12 @@ export function StoreHeader({
         <Link to="/" className="flex shrink-0 items-center gap-2.5">
           <img
             src="/tonny-mods.png"
-            alt="Tonny Mods"
+            alt="tonnymodstore"
             className="h-9 w-9 rounded-lg border border-border object-cover"
           />
           <div className="flex items-center gap-1.5">
             <span className="font-[family-name:var(--font-display)] text-xl font-bold tracking-wide text-foreground">
-              Tonny Mods
+              tonnymodstore
             </span>
             <BadgeCheck className="h-4.5 w-4.5 fill-primary text-primary-foreground" aria-label="Loja verificada" />
           </div>

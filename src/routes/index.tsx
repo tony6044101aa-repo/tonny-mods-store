@@ -19,12 +19,12 @@ const productsQueryOptions = queryOptions({
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Tonny Mods - Loja" },
+      { title: "tonnymodstore" },
       {
         name: "description",
         content: "Adquira suas chaves e baixe o APK com entrega automática após a confirmação do pagamento.",
       },
-      { property: "og:title", content: "Tonny Mods - Loja" },
+      { property: "og:title", content: "tonnymodstore" },
       {
         property: "og:description",
         content: "Adquira suas chaves e baixe o APK com entrega automática após a confirmação do pagamento.",
@@ -103,7 +103,7 @@ function StorefrontPage() {
         <div className="mb-8 flex flex-col items-center gap-4 text-center">
           <div>
             <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-              Tonny Mods - Loja
+              tonnymodstore
             </h1>
           </div>
           <p className="max-w-sm text-sm text-muted-foreground">

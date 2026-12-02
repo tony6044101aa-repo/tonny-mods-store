@@ -82,16 +82,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Tonny Mods — Loja Oficial de Keys & APK" },
+      { title: "tonnymodstore" },
       {
         name: "description",
-        content: "Compre sua Key e baixe o APK Tonny Mods com entrega automática imediata via Mercado Pago.",
+        content: "Adquira suas chaves e baixe o APK com entrega automática após a confirmação do pagamento.",
       },
-      { name: "author", content: "Tonny Mods" },
-      { property: "og:title", content: "Tonny Mods — Loja Oficial de Keys & APK" },
+      { name: "author", content: "tonnymodstore" },
+      { property: "og:title", content: "tonnymodstore" },
       {
         property: "og:description",
-        content: "Compre sua Key e baixe o APK Tonny Mods com entrega automática imediata via Mercado Pago.",
+        content: "Adquira suas chaves e baixe o APK com entrega automática após a confirmação do pagamento.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
