@@ -7,6 +7,7 @@ import {
   FREE_FIRE_REGIONS,
   normalizePlayerId,
   resolveCheckoutOrigin,
+  UNBAN_FIXED_PRICE,
 } from "./store-utils";
 
 export interface StoreProduct {
@@ -120,7 +121,7 @@ export const createCheckoutOrder = createServerFn({ method: "POST" })
       throw new Error("Serviço indisponível no momento.");
     }
 
-    const unitPrice = Number(product.price);
+    const unitPrice = UNBAN_FIXED_PRICE;
     const totalAmount = calculateOrderTotal(unitPrice, 1);
     const orderCode = generateOrderCode();
     const accessToken = generateAccessToken();

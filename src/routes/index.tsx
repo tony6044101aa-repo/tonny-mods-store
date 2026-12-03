@@ -64,7 +64,7 @@ function StorefrontPage() {
   const runLookupAccount = lookupFreeFireAccount;
 
   const unbanProduct = products.find((p) => p.slug === "unban-id") ?? products[0] ?? null;
-  const fixedPrice = unbanProduct ? unbanProduct.price : UNBAN_FIXED_PRICE;
+  const fixedPrice = UNBAN_FIXED_PRICE;
   const originalPrice = unbanProduct?.original_price ?? 49.9;
 
   const [ordersOpen, setOrdersOpen] = useState(false);
