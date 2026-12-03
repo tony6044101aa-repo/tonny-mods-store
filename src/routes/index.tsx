@@ -165,7 +165,7 @@ function StorefrontPage() {
       <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
         <div className="mb-8 flex flex-col items-center gap-3 text-center">
           <p className="text-xs font-semibold tracking-widest text-primary uppercase">
-            Atendimento digital
+            Processamento automático
           </p>
           <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-foreground sm:text-6xl">
             Solicitação online
