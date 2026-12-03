@@ -193,7 +193,6 @@ function StorefrontPage() {
               <p className="font-[family-name:var(--font-display)] text-3xl font-bold leading-none text-foreground">
                 {formatBRL(fixedPrice)}
               </p>
-              <p className="mt-1 text-xs text-muted-foreground">Valor fixo</p>
             </div>
           </div>
 
