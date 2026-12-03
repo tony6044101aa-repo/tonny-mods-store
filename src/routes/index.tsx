@@ -182,7 +182,6 @@ function StorefrontPage() {
               <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-foreground">
                 DESBAN POR ID
               </h2>
-              <p className="text-xs text-muted-foreground">Acompanhamento da solicitação</p>
             </div>
             <div className="text-center">
               {originalPrice > fixedPrice && (
