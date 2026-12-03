@@ -85,13 +85,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "tonnymodstore" },
       {
         name: "description",
-        content: "Atendimento digital para solicitações relacionadas à conta Free Fire.",
+        content: "Tonny Mods Desban — solicitação online por R$ 29,90.",
       },
       { name: "author", content: "tonnymodstore" },
-      { property: "og:title", content: "tonnymodstore — Atendimento digital" },
+      { property: "og:title", content: "Tonny Mods Desban" },
       {
         property: "og:description",
-        content: "Atendimento digital para solicitações relacionadas à conta Free Fire.",
+        content: "Tonny Mods Desban — solicitação online por R$ 29,90.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

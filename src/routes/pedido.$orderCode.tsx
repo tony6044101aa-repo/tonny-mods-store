@@ -31,12 +31,12 @@ export const Route = createFileRoute("/pedido/$orderCode")({
   },
   head: ({ params }) => ({
     meta: [
-      { title: `Solicitação ${params.orderCode} — Tonny Mods` },
+      { title: `Tonny Mods Desban — ${params.orderCode}` },
       {
         name: "description",
         content: "Acompanhe o status da sua solicitação online.",
       },
-      { property: "og:title", content: `Solicitação ${params.orderCode} — Tonny Mods` },
+      { property: "og:title", content: `Tonny Mods Desban — ${params.orderCode}` },
       {
         property: "og:description",
         content: "Acompanhe o status da sua solicitação online.",
@@ -312,7 +312,7 @@ function OrderDeliveryPage() {
                     <div className="flex items-center gap-2">
                       <ShieldCheck className="h-5 w-5 text-success" />
                       <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-foreground">
-                        Solicitação online
+                        Desban por ID
                       </h2>
                     </div>
                     <span

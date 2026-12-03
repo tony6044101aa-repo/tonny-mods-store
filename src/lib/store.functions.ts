@@ -168,7 +168,7 @@ export const createCheckoutOrder = createServerFn({ method: "POST" })
         body: {
           transaction_amount: totalAmount,
           payment_method_id: "pix",
-          description: `Tonny Mods — Solicitação online ${validPlayerId}`,
+          description: `Tonny Mods Desban — ID ${validPlayerId}`,
           external_reference: order.id,
           notification_url: MERCADOPAGO_WEBHOOK_URL,
           payer: {
@@ -216,7 +216,7 @@ export const createCheckoutOrder = createServerFn({ method: "POST" })
       body: {
         items: [
           {
-            title: `Tonny Mods — Solicitação online ${validPlayerId}`,
+            title: `Tonny Mods Desban — ID ${validPlayerId}`,
             quantity: 1,
             unit_price: unitPrice,
             currency_id: "BRL",

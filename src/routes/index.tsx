@@ -39,15 +39,15 @@ const productsQueryOptions = queryOptions({
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Tonny Mods — Atendimento digital" },
+      { title: "Tonny Mods Desban" },
       {
         name: "description",
-        content: "Atendimento digital para solicitações relacionadas à conta Free Fire.",
+        content: "Tonny Mods Desban — solicitação online por R$ 29,90.",
       },
-      { property: "og:title", content: "Tonny Mods — Atendimento digital" },
+      { property: "og:title", content: "Tonny Mods Desban" },
       {
         property: "og:description",
-        content: "Atendimento digital para solicitações relacionadas à conta Free Fire.",
+        content: "Tonny Mods Desban — solicitação online por R$ 29,90.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -168,7 +168,7 @@ function StorefrontPage() {
             Processamento automático
           </p>
           <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-foreground sm:text-6xl">
-            Solicitação online
+            Tonny Mods Desban
           </h1>
           <p className="max-w-md text-sm text-muted-foreground">
             Informe os dados solicitados, confirme o pagamento de {formatBRL(fixedPrice)} e
@@ -180,9 +180,9 @@ function StorefrontPage() {
           <div className="mb-6 flex flex-col items-center gap-3 border-b border-border pb-5 text-center">
             <div>
               <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-foreground">
-                SOLICITAÇÃO ONLINE
+                DESBAN POR ID
               </h2>
-              <p className="text-xs text-muted-foreground">Acompanhamento digital da solicitação</p>
+              <p className="text-xs text-muted-foreground">Acompanhamento da solicitação</p>
             </div>
             <div className="text-center">
               {originalPrice > fixedPrice && (

@@ -115,7 +115,7 @@ export function OrderLookupModal({ open, onClose }: OrderLookupModalProps) {
                   <div>
                     <p className="font-semibold text-foreground">{item.orderCode}</p>
                     <p className="text-xs text-muted-foreground">
-                      {item.playerId ? `ID ${item.playerId}` : "Solicitação online"}
+                      {item.playerId ? `ID ${item.playerId}` : "Desban por ID"}
                     </p>
                   </div>
                   <ArrowRight className="h-4 w-4 text-muted-foreground" />
