@@ -1,12 +1,40 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowRight, KeyRound } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { loadSavedOrders, type SavedOrderRef } from "./CheckoutModal";
+
+const RECENT_ORDERS_KEY = "tonny_mods_recent_orders";
+
+export interface SavedOrderRef {
+  orderCode: string;
+  accessToken: string;
+  playerId: string;
+  createdAt: string;
+}
+
+export function saveOrderRef(ref: SavedOrderRef) {
+  try {
+    const raw = localStorage.getItem(RECENT_ORDERS_KEY);
+    const list: SavedOrderRef[] = raw ? JSON.parse(raw) : [];
+    const updated = [ref, ...list.filter((item) => item.orderCode !== ref.orderCode)].slice(0, 10);
+    localStorage.setItem(RECENT_ORDERS_KEY, JSON.stringify(updated));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadSavedOrders(): SavedOrderRef[] {
+  try {
+    const raw = localStorage.getItem(RECENT_ORDERS_KEY);
+    return raw ? (JSON.parse(raw) as SavedOrderRef[]) : [];
+  } catch {
+    return [];
+  }
+}
 
 interface OrderLookupModalProps {
   open: boolean;
@@ -50,11 +78,11 @@ export function OrderLookupModal({ open, onClose }: OrderLookupModalProps) {
       <DialogContent className="max-w-md border-border bg-card text-card-foreground">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-[family-name:var(--font-display)] text-2xl font-bold">
-            <KeyRound className="h-5 w-5 text-primary" />
-            Meus Pedidos & Keys
+            <ShieldCheck className="h-5 w-5 text-primary" />
+            Meus Pedidos de Desban
           </DialogTitle>
           <DialogDescription>
-            Consulte seu pedido para copiar sua Key ou baixar o APK novamente.
+            Consulte seu pedido para acompanhar o desban ou baixar o arquivo localConfig.json novamente.
           </DialogDescription>
         </DialogHeader>
 
@@ -78,7 +106,9 @@ export function OrderLookupModal({ open, onClose }: OrderLookupModalProps) {
                 >
                   <div>
                     <p className="font-semibold text-foreground">{item.orderCode}</p>
-                    <p className="text-xs text-muted-foreground">{item.productName}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {item.playerId ? `ID ${item.playerId}` : "Desban por ID"}
+                    </p>
                   </div>
                   <ArrowRight className="h-4 w-4 text-muted-foreground" />
                 </button>
@@ -110,7 +140,7 @@ export function OrderLookupModal({ open, onClose }: OrderLookupModalProps) {
             />
           </div>
           <Button type="submit" className="w-full font-semibold">
-            Acessar minha Key & APK
+            Consultar meu desban
           </Button>
         </form>
       </DialogContent>

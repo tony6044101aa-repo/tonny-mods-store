@@ -81,10 +81,14 @@ export type Database = {
           pix_expires_at: string | null
           pix_qr_code: string | null
           pix_qr_code_base64: string | null
+          player_id: string | null
           product_id: string
           quantity: number
           status: string
           total_amount: number
+          unban_executed_at: string | null
+          unban_response: string | null
+          unban_status: string
           updated_at: string
         }
         ComputedFields: never
@@ -105,10 +109,14 @@ export type Database = {
           pix_expires_at?: string | null
           pix_qr_code?: string | null
           pix_qr_code_base64?: string | null
+          player_id?: string | null
           product_id: string
           quantity?: number
           status?: string
           total_amount: number
+          unban_executed_at?: string | null
+          unban_response?: string | null
+          unban_status?: string
           updated_at?: string
         }
         Update: {
@@ -128,10 +136,14 @@ export type Database = {
           pix_expires_at?: string | null
           pix_qr_code?: string | null
           pix_qr_code_base64?: string | null
+          player_id?: string | null
           product_id?: string
           quantity?: number
           status?: string
           total_amount?: number
+          unban_executed_at?: string | null
+          unban_response?: string | null
+          unban_status?: string
           updated_at?: string
         }
         Relationships: [

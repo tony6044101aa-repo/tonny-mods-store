@@ -1,6 +1,42 @@
 const PUBLISHED_HOST = "project--a371d406-f021-4f32-85ad-c89c73decac8.lovable.app";
 const PUBLISHED_ORIGIN = `https://${PUBLISHED_HOST}`;
 export const MERCADOPAGO_WEBHOOK_URL = `${PUBLISHED_ORIGIN}/api/public/mercadopago-webhook`;
+export const UNBAN_FIXED_PRICE = 29.9;
+export const FREE_FIRE_REGIONS = [
+  "BR",
+  "IND",
+  "SG",
+  "RU",
+  "ID",
+  "TW",
+  "US",
+  "VN",
+  "TH",
+  "ME",
+  "PK",
+  "CIS",
+  "BD",
+] as const;
+export type FreeFireRegion = (typeof FREE_FIRE_REGIONS)[number];
+
+export function normalizePlayerId(raw: string): string {
+  const cleaned = raw.trim().replace(/\s+/g, "");
+  if (!/^\d{5,20}$/.test(cleaned)) {
+    throw new Error("Informe um ID numérico válido (5 a 20 dígitos).");
+  }
+  return cleaned;
+}
+
+export function buildUnbanRequestUrl(baseServerUrl: string, playerId: string): string {
+  const validId = normalizePlayerId(playerId);
+  const parsed = new URL(baseServerUrl);
+  parsed.searchParams.set("uid", validId);
+  return parsed.toString();
+}
+
+export function buildLocalConfigJson(serverUrl: string): string {
+  return JSON.stringify({ serverUrl });
+}
 
 export function formatBRL(value: number): string {
   return new Intl.NumberFormat("pt-BR", {

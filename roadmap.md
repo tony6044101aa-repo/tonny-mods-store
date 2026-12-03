@@ -8,4 +8,9 @@
 - [x] Criar vitrine estilo bannedsstory.shop (`src/routes/index.tsx`), carrinho lateral, checkout Pix/Cartão e consulta de pedidos
 - [x] Criar página de pedido confirmado (`src/routes/pedido.$orderCode.tsx`) com cópia de Key e download do APK
 - [x] Corrigir erros de tipagem na navegação do pedido
-- [ ] Verificar testes, preview no navegador e finalizar integração com `/api/admin/licenses` do painel (pausado por falta de créditos)
+- [x] Extrair `localConfig.json` de `BAN_ID_UNBAN_File.7z` e confirmar valor fixo (R$ 29,90) + substituição do catálogo
+- [x] Migrar banco de dados para suportar `player_id` e log de desban + ativar serviço único Desban por ID (R$ 29,90)
+- [x] Atualizar servidor (Mercado Pago + disparo via `localConfig.json`)
+- [x] Inspecionar `free-ff-api-main.zip` e integrar verificação de dados do jogador do Free Fire pelo ID
+- [x] Atualizar interface (vitrine de Desban por ID + verificação Free Fire + página de pedido sem APK)
+- [ ] Rodar testes unitários e verificar preview no navegador

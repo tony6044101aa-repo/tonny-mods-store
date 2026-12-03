@@ -2,7 +2,13 @@ import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
-import { calculateOrderTotal, resolveCheckoutOrigin } from "./store-utils";
+import {
+  buildLocalConfigJson,
+  calculateOrderTotal,
+  FREE_FIRE_REGIONS,
+  normalizePlayerId,
+  resolveCheckoutOrigin,
+} from "./store-utils";
 
 export interface StoreProduct {
   id: string;
@@ -25,6 +31,11 @@ export interface OrderDeliveryView {
   paymentMethod: "pix" | "checkout_pro";
   quantity: number;
   totalAmount: number;
+  playerId: string | null;
+  unbanStatus: string;
+  unbanResponse: string | null;
+  unbanExecutedAt: string | null;
+  localConfigJson: string | null;
   buyerName: string;
   buyerEmail: string;
   createdAt: string;
@@ -37,15 +48,7 @@ export interface OrderDeliveryView {
     name: string;
     subtitle: string;
     imageUrl: string;
-    apkVersion: string;
-    apkDownloadUrl: string | null;
   };
-  keys: Array<{
-    keyCode: string;
-    status: string;
-    durationDays: number;
-    expiresAt: string;
-  }>;
 }
 
 export const listStoreProducts = createServerFn({ method: "GET" }).handler(
@@ -86,8 +89,8 @@ export const listStoreProducts = createServerFn({ method: "GET" }).handler(
 );
 
 const createCheckoutSchema = z.object({
-  productId: z.string().uuid("Produto inválido"),
-  quantity: z.number().int().min(1, "Mínimo 1 unidade").max(10, "Máximo 10 unidades"),
+  productId: z.string().uuid("Serviço inválido").optional(),
+  playerId: z.string().trim().min(5, "Informe o ID da conta (mínimo 5 dígitos)").max(20),
   buyerName: z.string().trim().min(2, "Informe seu nome").max(120),
   buyerEmail: z.string().trim().email("Informe um e-mail válido").max(180),
   paymentMethod: z.enum(["pix", "checkout_pro"]),
@@ -105,19 +108,27 @@ export const createCheckoutOrder = createServerFn({ method: "POST" })
       MERCADOPAGO_WEBHOOK_URL,
     } = await import("./mercadopago.server");
 
-    const { data: product, error: prodError } = await supabaseAdmin
+    const validPlayerId = normalizePlayerId(data.playerId);
+
+    let productQuery = supabaseAdmin
       .from("products")
       .select("id, slug, name, price, is_active")
-      .eq("id", data.productId)
-      .eq("is_active", true)
-      .maybeSingle();
+      .eq("is_active", true);
+
+    if (data.productId) {
+      productQuery = productQuery.eq("id", data.productId);
+    } else {
+      productQuery = productQuery.eq("slug", "unban-id");
+    }
+
+    const { data: product, error: prodError } = await productQuery.maybeSingle();
 
     if (prodError || !product) {
-      throw new Error("Produto não encontrado ou indisponível.");
+      throw new Error("Serviço de desban indisponível no momento.");
     }
 
     const unitPrice = Number(product.price);
-    const totalAmount = calculateOrderTotal(unitPrice, data.quantity);
+    const totalAmount = calculateOrderTotal(unitPrice, 1);
     const orderCode = generateOrderCode();
     const accessToken = generateAccessToken();
 
@@ -127,7 +138,9 @@ export const createCheckoutOrder = createServerFn({ method: "POST" })
         order_code: orderCode,
         access_token: accessToken,
         product_id: product.id,
-        quantity: data.quantity,
+        quantity: 1,
+        player_id: validPlayerId,
+        unban_status: "pending",
         buyer_name: data.buyerName,
         buyer_email: data.buyerEmail.toLowerCase(),
         total_amount: totalAmount,
@@ -162,7 +175,7 @@ export const createCheckoutOrder = createServerFn({ method: "POST" })
         body: {
           transaction_amount: totalAmount,
           payment_method_id: "pix",
-          description: `Tonny Mods — ${product.name} (${data.quantity}x)`,
+          description: `Tonny Mods — Desban ID ${validPlayerId}`,
           external_reference: order.id,
           notification_url: MERCADOPAGO_WEBHOOK_URL,
           payer: {
@@ -210,8 +223,8 @@ export const createCheckoutOrder = createServerFn({ method: "POST" })
       body: {
         items: [
           {
-            title: `Tonny Mods — ${product.name}`,
-            quantity: data.quantity,
+            title: `Tonny Mods — Desban ID ${validPlayerId}`,
+            quantity: 1,
             unit_price: unitPrice,
             currency_id: "BRL",
           },
@@ -265,14 +278,18 @@ export const getOrderStatus = createServerFn({ method: "POST" })
   .inputValidator((raw) => getOrderSchema.parse(raw))
   .handler(async ({ data }): Promise<OrderDeliveryView> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { syncOrderPaymentsFromMercadoPago } = await import("./mercadopago.server");
+    const {
+      executeUnbanForOrder,
+      getUnbanServerUrl,
+      syncOrderPaymentsFromMercadoPago,
+    } = await import("./mercadopago.server");
 
     const normalizedCode = data.orderCode.toUpperCase();
 
     let query = supabaseAdmin
       .from("orders")
       .select(
-        "id, order_code, access_token, status, payment_method, quantity, total_amount, buyer_name, buyer_email, created_at, paid_at, pix_qr_code, pix_qr_code_base64, pix_expires_at, mp_status_detail, products(name, subtitle, image_url, apk_version, apk_download_url)",
+        "id, order_code, access_token, status, payment_method, quantity, total_amount, player_id, unban_status, unban_response, unban_executed_at, buyer_name, buyer_email, created_at, paid_at, pix_qr_code, pix_qr_code_base64, pix_expires_at, mp_status_detail, products(name, subtitle, image_url)",
       )
       .eq("order_code", normalizedCode);
 
@@ -298,36 +315,28 @@ export const getOrderStatus = createServerFn({ method: "POST" })
     const { data: freshOrder } = await supabaseAdmin
       .from("orders")
       .select(
-        "id, order_code, status, payment_method, quantity, total_amount, buyer_name, buyer_email, created_at, paid_at, pix_qr_code, pix_qr_code_base64, pix_expires_at, mp_status_detail, products(name, subtitle, image_url, apk_version, apk_download_url)",
+        "id, order_code, status, payment_method, quantity, total_amount, player_id, unban_status, unban_response, unban_executed_at, buyer_name, buyer_email, created_at, paid_at, pix_qr_code, pix_qr_code_base64, pix_expires_at, mp_status_detail, products(name, subtitle, image_url)",
       )
       .eq("id", order.id)
       .single();
 
-    const current = freshOrder ?? order;
+    let current = freshOrder ?? order;
     const isPaid = current.status === "paid";
 
-    let keys: OrderDeliveryView["keys"] = [];
-    if (isPaid) {
-      const { data: keyRows } = await supabaseAdmin
-        .from("license_keys")
-        .select("key_code, status, duration_days, expires_at")
-        .eq("order_id", current.id)
-        .order("created_at", { ascending: true });
-
-      keys = (keyRows ?? []).map((k) => ({
-        keyCode: k.key_code,
-        status: k.status,
-        durationDays: k.duration_days,
-        expiresAt: k.expires_at,
-      }));
+    if (isPaid && current.player_id && current.unban_status === "pending") {
+      const execResult = await executeUnbanForOrder(current.id, current.player_id);
+      current = {
+        ...current,
+        unban_status: execResult.status,
+        unban_response: execResult.response,
+        unban_executed_at: execResult.executedAt,
+      };
     }
 
     const product = current.products as {
       name: string;
       subtitle: string;
       image_url: string;
-      apk_version: string;
-      apk_download_url: string;
     } | null;
 
     return {
@@ -336,6 +345,11 @@ export const getOrderStatus = createServerFn({ method: "POST" })
       paymentMethod: current.payment_method as OrderDeliveryView["paymentMethod"],
       quantity: current.quantity,
       totalAmount: Number(current.total_amount),
+      playerId: current.player_id ?? null,
+      unbanStatus: current.unban_status ?? "pending",
+      unbanResponse: current.unban_response ?? null,
+      unbanExecutedAt: current.unban_executed_at ?? null,
+      localConfigJson: isPaid ? buildLocalConfigJson(getUnbanServerUrl()) : null,
       buyerName: current.buyer_name,
       buyerEmail: current.buyer_email,
       createdAt: current.created_at,
@@ -345,12 +359,143 @@ export const getOrderStatus = createServerFn({ method: "POST" })
       pixExpiresAt: current.pix_expires_at,
       mpStatusDetail: current.mp_status_detail,
       product: {
-        name: product?.name ?? "Tonny Mods",
+        name: product?.name ?? "DESBAN POR ID",
         subtitle: product?.subtitle ?? "",
-        imageUrl: product?.image_url ?? "/products/key-24h.jpg",
-        apkVersion: product?.apk_version ?? "v4.2",
-        apkDownloadUrl: isPaid ? (product?.apk_download_url ?? null) : null,
+        imageUrl: product?.image_url ?? "/tonny-mods.png",
       },
-      keys,
     };
+  });
+
+export interface FreeFireAccountResult {
+  found: boolean;
+  apiOffline: boolean;
+  message: string;
+  account: {
+    accountId: string;
+    nickname: string;
+    level: number | null;
+    region: string;
+    liked: number | null;
+    rank: number | null;
+    clanName: string | null;
+    creditScore: number | null;
+  } | null;
+}
+
+const lookupFreeFireSchema = z.object({
+  uid: z.string().trim().min(5, "Informe um ID válido").max(20),
+  region: z.enum(FREE_FIRE_REGIONS).default("BR"),
+});
+
+export const lookupFreeFireAccount = createServerFn({ method: "POST" })
+  .inputValidator((raw) => lookupFreeFireSchema.parse(raw))
+  .handler(async ({ data }): Promise<FreeFireAccountResult> => {
+    const validUid = normalizePlayerId(data.uid);
+    const baseUrl = (
+      process.env["FREE_FF_API_URL"] || "https://free-ff-api-src-5plp.onrender.com"
+    ).replace(/\/+$/, "");
+    const endpoint = `${baseUrl}/api/v1/account?region=${encodeURIComponent(data.region)}&uid=${encodeURIComponent(validUid)}`;
+
+    try {
+      const res = await fetch(endpoint, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(10000),
+      });
+
+      const renderHeader = res.headers.get("x-render-routing");
+      if (renderHeader === "no-server" || res.status >= 500 || res.status === 404) {
+        return {
+          found: false,
+          apiOffline: true,
+          message:
+            "A API pública de consulta do Free Fire está offline no momento. Você ainda pode continuar o desban informando seu ID corretamente.",
+          account: null,
+        };
+      }
+
+      if (!res.ok) {
+        return {
+          found: false,
+          apiOffline: false,
+          message: "Conta não encontrada nessa região. Verifique o ID e a região selecionada.",
+          account: null,
+        };
+      }
+
+      const payload = (await res.json()) as {
+        basicInfo?: {
+          accountId?: string;
+          nickname?: string;
+          level?: number;
+          region?: string;
+          liked?: number;
+          rank?: number;
+        };
+        clanBasicInfo?: { clanName?: string };
+        creditScoreInfo?: { creditScore?: number };
+      };
+
+      if (!payload.basicInfo?.nickname) {
+        return {
+          found: false,
+          apiOffline: false,
+          message: "Conta não encontrada para este ID e região.",
+          account: null,
+        };
+      }
+
+      return {
+        found: true,
+        apiOffline: false,
+        message: "Conta encontrada no Free Fire.",
+        account: {
+          accountId: payload.basicInfo.accountId ?? validUid,
+          nickname: payload.basicInfo.nickname,
+          level: typeof payload.basicInfo.level === "number" ? payload.basicInfo.level : null,
+          region: payload.basicInfo.region ?? data.region,
+          liked: typeof payload.basicInfo.liked === "number" ? payload.basicInfo.liked : null,
+          rank: typeof payload.basicInfo.rank === "number" ? payload.basicInfo.rank : null,
+          clanName: payload.clanBasicInfo?.clanName ?? null,
+          creditScore:
+            typeof payload.creditScoreInfo?.creditScore === "number"
+              ? payload.creditScoreInfo.creditScore
+              : null,
+        },
+      };
+    } catch {
+      return {
+        found: false,
+        apiOffline: true,
+        message:
+          "Não foi possível conectar à API de consulta do Free Fire agora. Você ainda pode continuar com o ID digitado.",
+        account: null,
+      };
+    }
+  });
+
+export const retryUnbanOrder = createServerFn({ method: "POST" })
+  .inputValidator((raw) => getOrderSchema.parse(raw))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { executeUnbanForOrder } = await import("./mercadopago.server");
+
+    const normalizedCode = data.orderCode.toUpperCase();
+    let query = supabaseAdmin
+      .from("orders")
+      .select("id, status, player_id")
+      .eq("order_code", normalizedCode);
+
+    if (data.accessToken) {
+      query = query.eq("access_token", data.accessToken);
+    } else if (data.buyerEmail) {
+      query = query.eq("buyer_email", data.buyerEmail.toLowerCase());
+    }
+
+    const { data: order, error } = await query.maybeSingle();
+    if (error || !order || order.status !== "paid" || !order.player_id) {
+      throw new Error("Pedido não encontrado ou ainda não aprovado.");
+    }
+
+    return executeUnbanForOrder(order.id, order.player_id);
   });

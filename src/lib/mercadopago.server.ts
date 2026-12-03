@@ -1,8 +1,54 @@
 import { randomBytes } from "node:crypto";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { isValidPaymentAmount, MERCADOPAGO_WEBHOOK_URL } from "./store-utils";
+import {
+  buildUnbanRequestUrl,
+  isValidPaymentAmount,
+  MERCADOPAGO_WEBHOOK_URL,
+} from "./store-utils";
 
 const MERCADOPAGO_API_URL = "https://api.mercadopago.com";
+const DEFAULT_UNBAN_SERVER_URL =
+  "https://ariyan-a9x-bd-id-unban.vercel.app/id?unben=1bee7f5cef921c02e46e85e0b349c133ba8ac65b5c55405e5c3f9033214a669d";
+
+export function getUnbanServerUrl(): string {
+  return process.env["TONNY_UNBAN_SERVER_URL"] || DEFAULT_UNBAN_SERVER_URL;
+}
+
+export async function executeUnbanForOrder(
+  orderId: string,
+  playerId: string,
+): Promise<{ status: "completed" | "failed"; response: string; executedAt: string }> {
+  const executedAt = new Date().toISOString();
+  const targetUrl = buildUnbanRequestUrl(getUnbanServerUrl(), playerId);
+
+  let status: "completed" | "failed" = "failed";
+  let responseText = "";
+
+  try {
+    const res = await fetch(targetUrl, {
+      method: "GET",
+      signal: AbortSignal.timeout(10000),
+    });
+    const body = (await res.text()).trim().slice(0, 200);
+    status = res.ok ? "completed" : "failed";
+    responseText = `HTTP ${res.status}${body ? ` — ${body}` : ""}`;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Erro ao contatar servidor de desban";
+    responseText = msg.slice(0, 200);
+  }
+
+  await supabaseAdmin
+    .from("orders")
+    .update({
+      unban_status: status,
+      unban_response: responseText,
+      unban_executed_at: executedAt,
+      updated_at: executedAt,
+    })
+    .eq("id", orderId);
+
+  return { status, response: responseText, executedAt };
+}
 
 interface MpRequestInit {
   method?: "GET" | "POST" | "PUT";
@@ -143,13 +189,14 @@ export async function confirmMercadoPagoPayment(paymentId: string): Promise<{
     if (order.mp_payment_id === mpId && order.status === "paid") {
       await supabaseAdmin
         .from("orders")
-        .update({ status: "refunded", mp_status_detail: payment.status_detail ?? mpStatus, updated_at: new Date().toISOString() })
+        .update({
+          status: "refunded",
+          unban_status: "revoked",
+          mp_status_detail: payment.status_detail ?? mpStatus,
+          updated_at: new Date().toISOString(),
+        })
         .eq("id", order.id)
         .eq("mp_payment_id", mpId);
-      await supabaseAdmin
-        .from("license_keys")
-        .update({ status: "revoked" })
-        .eq("order_id", order.id);
     }
     return { confirmed: false, status: mpStatus };
   }
@@ -190,6 +237,11 @@ export async function confirmMercadoPagoPayment(paymentId: string): Promise<{
 
   if (!updatedRows || updatedRows.length === 0) {
     return { confirmed: true, status: "already_paid" };
+  }
+
+  if (order.player_id) {
+    await executeUnbanForOrder(order.id, order.player_id);
+    return { confirmed: true, status: "approved" };
   }
 
   const productInfo = order.products as { slug: string; name: string; duration_days: number } | null;
