@@ -379,9 +379,10 @@ export const lookupFreeFireAccount = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<FreeFireAccountResult> => {
     const validUid = normalizePlayerId(data.uid);
     const baseUrl = (
-      process.env["FREE_FF_API_URL"] || "https://free-ff-api-src-5plp.onrender.com"
+      process.env["FREE_FF_API_URL"] || "https://freefireapis.lat/GetPlayer"
     ).replace(/\/+$/, "");
-    const endpoint = `${baseUrl}/api/v1/account?region=${encodeURIComponent(data.region)}&uid=${encodeURIComponent(validUid)}`;
+    const separator = baseUrl.includes("?") ? "&" : "?";
+    const endpoint = `${baseUrl}${separator}region=${encodeURIComponent(data.region)}&uid=${encodeURIComponent(validUid)}&formatar=false`;
 
     try {
       const res = await fetch(endpoint, {
@@ -390,8 +391,7 @@ export const lookupFreeFireAccount = createServerFn({ method: "POST" })
         signal: AbortSignal.timeout(10000),
       });
 
-      const renderHeader = res.headers.get("x-render-routing");
-      if (renderHeader === "no-server" || res.status >= 500 || res.status === 404) {
+      if (res.status >= 500 || res.status === 404) {
         return {
           found: false,
           apiOffline: true,
@@ -411,6 +411,19 @@ export const lookupFreeFireAccount = createServerFn({ method: "POST" })
       }
 
       const payload = (await res.json()) as {
+        success?: boolean;
+        result?: {
+          basicInfo?: {
+            accountId?: string;
+            nickname?: string;
+            level?: number;
+            region?: string;
+            liked?: number;
+            rank?: number;
+          };
+          clanBasicInfo?: { clanName?: string };
+          creditScoreInfo?: { creditScore?: number };
+        };
         basicInfo?: {
           accountId?: string;
           nickname?: string;
@@ -422,8 +435,11 @@ export const lookupFreeFireAccount = createServerFn({ method: "POST" })
         clanBasicInfo?: { clanName?: string };
         creditScoreInfo?: { creditScore?: number };
       };
+      const accountInfo = payload.result?.basicInfo ?? payload.basicInfo;
+      const clanInfo = payload.result?.clanBasicInfo ?? payload.clanBasicInfo;
+      const creditInfo = payload.result?.creditScoreInfo ?? payload.creditScoreInfo;
 
-      if (!payload.basicInfo?.nickname) {
+      if (payload.success === false || !accountInfo?.nickname) {
         return {
           found: false,
           apiOffline: false,
@@ -437,17 +453,14 @@ export const lookupFreeFireAccount = createServerFn({ method: "POST" })
         apiOffline: false,
         message: "Conta encontrada no Free Fire.",
         account: {
-          accountId: payload.basicInfo.accountId ?? validUid,
-          nickname: payload.basicInfo.nickname,
-          level: typeof payload.basicInfo.level === "number" ? payload.basicInfo.level : null,
-          region: payload.basicInfo.region ?? data.region,
-          liked: typeof payload.basicInfo.liked === "number" ? payload.basicInfo.liked : null,
-          rank: typeof payload.basicInfo.rank === "number" ? payload.basicInfo.rank : null,
-          clanName: payload.clanBasicInfo?.clanName ?? null,
-          creditScore:
-            typeof payload.creditScoreInfo?.creditScore === "number"
-              ? payload.creditScoreInfo.creditScore
-              : null,
+          accountId: accountInfo.accountId ?? validUid,
+          nickname: accountInfo.nickname,
+          level: typeof accountInfo.level === "number" ? accountInfo.level : null,
+          region: accountInfo.region ?? data.region,
+          liked: typeof accountInfo.liked === "number" ? accountInfo.liked : null,
+          rank: typeof accountInfo.rank === "number" ? accountInfo.rank : null,
+          clanName: clanInfo?.clanName ?? null,
+          creditScore: typeof creditInfo?.creditScore === "number" ? creditInfo.creditScore : null,
         },
       };
     } catch {
