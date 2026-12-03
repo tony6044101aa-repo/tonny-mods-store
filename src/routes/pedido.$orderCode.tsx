@@ -6,8 +6,6 @@ import {
   CheckCircle2,
   Clock,
   Copy,
-  Download,
-  FileJson,
   Loader2,
   RefreshCw,
   ShieldCheck,
@@ -112,19 +110,6 @@ function OrderDeliveryPage() {
     }
   }
 
-  function downloadLocalConfig(content: string) {
-    const blob = new Blob([content], { type: "application/json;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "dados-da-solicitacao.json";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    toast.success("Arquivo da solicitação baixado!");
-  }
-
   async function handleRetryUnban() {
     const emailToUse = search.email || emailInput.trim();
     if (!search.token && !emailToUse) return;
@@ -141,7 +126,6 @@ function OrderDeliveryPage() {
           ? {
               ...prev,
               unbanStatus: res.status,
-              unbanResponse: res.response,
               unbanExecutedAt: res.executedAt,
             }
           : prev,
@@ -368,39 +352,6 @@ function OrderDeliveryPage() {
                     </Button>
                   </div>
                 </div>
-
-                {order.localConfigJson && (
-                  <div className="space-y-3 rounded-xl border border-success/30 bg-success/10 p-4">
-                    <div className="flex items-center gap-2">
-                      <FileJson className="h-5 w-5 text-success" />
-                      <p className="text-sm font-semibold text-foreground">
-                        Arquivo da solicitação disponível
-                      </p>
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      Baixe o arquivo abaixo para consultar os dados da sua solicitação.
-                    </p>
-                    <div className="flex flex-col gap-2 sm:flex-row">
-                      <Button
-                        type="button"
-                        onClick={() => downloadLocalConfig(order.localConfigJson!)}
-                        className="tonny-cta-shadow h-11 flex-1 gap-2 font-semibold"
-                      >
-                        <Download className="h-4 w-4" />
-                        Baixar arquivo
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        onClick={() => void copyText(order.localConfigJson!, "Arquivo")}
-                        className="h-11 gap-1.5"
-                      >
-                        <Copy className="h-4 w-4" />
-                        Copiar dados
-                      </Button>
-                    </div>
-                  </div>
-                )}
               </div>
             )}
           </div>

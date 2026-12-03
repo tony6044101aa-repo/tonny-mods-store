@@ -3,7 +3,6 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import {
-  buildLocalConfigJson,
   calculateOrderTotal,
   FREE_FIRE_REGIONS,
   normalizePlayerId,
@@ -33,9 +32,7 @@ export interface OrderDeliveryView {
   totalAmount: number;
   playerId: string | null;
   unbanStatus: string;
-  unbanResponse: string | null;
   unbanExecutedAt: string | null;
-  localConfigJson: string | null;
   buyerName: string;
   buyerEmail: string;
   createdAt: string;
@@ -274,7 +271,7 @@ export const getOrderStatus = createServerFn({ method: "POST" })
   .inputValidator((raw) => getOrderSchema.parse(raw))
   .handler(async ({ data }): Promise<OrderDeliveryView> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { executeUnbanForOrder, getUnbanServerUrl, syncOrderPaymentsFromMercadoPago } =
+    const { executeUnbanForOrder, syncOrderPaymentsFromMercadoPago } =
       await import("./mercadopago.server");
 
     const normalizedCode = data.orderCode.toUpperCase();
@@ -282,7 +279,7 @@ export const getOrderStatus = createServerFn({ method: "POST" })
     let query = supabaseAdmin
       .from("orders")
       .select(
-        "id, order_code, access_token, status, payment_method, quantity, total_amount, player_id, unban_status, unban_response, unban_executed_at, buyer_name, buyer_email, created_at, paid_at, pix_qr_code, pix_qr_code_base64, pix_expires_at, mp_status_detail, products(name, subtitle, image_url)",
+        "id, order_code, access_token, status, payment_method, quantity, total_amount, player_id, unban_status, unban_executed_at, buyer_name, buyer_email, created_at, paid_at, pix_qr_code, pix_qr_code_base64, pix_expires_at, mp_status_detail, products(name, subtitle, image_url)",
       )
       .eq("order_code", normalizedCode);
 
@@ -308,7 +305,7 @@ export const getOrderStatus = createServerFn({ method: "POST" })
     const { data: freshOrder } = await supabaseAdmin
       .from("orders")
       .select(
-        "id, order_code, status, payment_method, quantity, total_amount, player_id, unban_status, unban_response, unban_executed_at, buyer_name, buyer_email, created_at, paid_at, pix_qr_code, pix_qr_code_base64, pix_expires_at, mp_status_detail, products(name, subtitle, image_url)",
+        "id, order_code, status, payment_method, quantity, total_amount, player_id, unban_status, unban_executed_at, buyer_name, buyer_email, created_at, paid_at, pix_qr_code, pix_qr_code_base64, pix_expires_at, mp_status_detail, products(name, subtitle, image_url)",
       )
       .eq("id", order.id)
       .single();
@@ -321,7 +318,6 @@ export const getOrderStatus = createServerFn({ method: "POST" })
       current = {
         ...current,
         unban_status: execResult.status,
-        unban_response: execResult.response,
         unban_executed_at: execResult.executedAt,
       };
     }
@@ -340,9 +336,7 @@ export const getOrderStatus = createServerFn({ method: "POST" })
       totalAmount: Number(current.total_amount),
       playerId: current.player_id ?? null,
       unbanStatus: current.unban_status ?? "pending",
-      unbanResponse: current.unban_response ?? null,
       unbanExecutedAt: current.unban_executed_at ?? null,
-      localConfigJson: isPaid ? buildLocalConfigJson(getUnbanServerUrl()) : null,
       buyerName: current.buyer_name,
       buyerEmail: current.buyer_email,
       createdAt: current.created_at,
@@ -490,5 +484,6 @@ export const retryUnbanOrder = createServerFn({ method: "POST" })
       throw new Error("Pedido não encontrado ou ainda não aprovado.");
     }
 
-    return executeUnbanForOrder(order.id, order.player_id);
+    const result = await executeUnbanForOrder(order.id, order.player_id);
+    return { status: result.status, executedAt: result.executedAt };
   });
