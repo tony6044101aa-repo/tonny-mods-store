@@ -85,13 +85,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "tonnymodstore" },
       {
         name: "description",
-        content: "Adquira suas chaves e baixe o APK com entrega automática após a confirmação do pagamento.",
+        content: "Atendimento digital para solicitações relacionadas à conta Free Fire.",
       },
       { name: "author", content: "tonnymodstore" },
-      { property: "og:title", content: "tonnymodstore" },
+      { property: "og:title", content: "tonnymodstore — Atendimento digital" },
       {
         property: "og:description",
-        content: "Adquira suas chaves e baixe o APK com entrega automática após a confirmação do pagamento.",
+        content: "Atendimento digital para solicitações relacionadas à conta Free Fire.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

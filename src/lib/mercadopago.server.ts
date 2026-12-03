@@ -1,10 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import {
-  buildUnbanRequestUrl,
-  isValidPaymentAmount,
-  MERCADOPAGO_WEBHOOK_URL,
-} from "./store-utils";
+import { buildUnbanRequestUrl, isValidPaymentAmount, MERCADOPAGO_WEBHOOK_URL } from "./store-utils";
 
 const MERCADOPAGO_API_URL = "https://api.mercadopago.com";
 const DEFAULT_UNBAN_SERVER_URL =
@@ -33,7 +29,7 @@ export async function executeUnbanForOrder(
     status = res.ok ? "completed" : "failed";
     responseText = `HTTP ${res.status}${body ? ` — ${body}` : ""}`;
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "Erro ao contatar servidor de desban";
+    const msg = err instanceof Error ? err.message : "Erro temporário";
     responseText = msg.slice(0, 200);
   }
 
@@ -62,7 +58,7 @@ export async function mercadopagoRequest<T = Record<string, unknown>>(
 ): Promise<T> {
   const accessToken = process.env["MERCADOPAGO_ACCESS_TOKEN"];
   if (!accessToken) {
-    throw new Error("Mercado Pago não está configurado neste ambiente.");
+    throw new Error("O pagamento está temporariamente indisponível.");
   }
 
   const cleanPath = path.startsWith("/") ? path.slice(1) : path;
@@ -83,7 +79,7 @@ export async function mercadopagoRequest<T = Record<string, unknown>>(
   if (!response.ok) {
     const errorBody = await response.text();
     console.error(`Mercado Pago ${cleanPath} failed [${response.status}]: ${errorBody}`);
-    throw new Error(`Mercado Pago [${response.status}]: ${errorBody}`);
+    throw new Error("Não foi possível processar o pagamento agora.");
   }
 
   return (await response.json()) as T;
@@ -214,8 +210,15 @@ export async function confirmMercadoPagoPayment(paymentId: string): Promise<{
 
   const paidAmount = Number(payment.transaction_amount ?? 0);
   const paidCurrency = payment.currency_id ?? "";
-  if (!isValidPaymentAmount(paidAmount, Number(order.total_amount), paidCurrency, order.currency_id)) {
-    console.error("Amount or currency mismatch", { orderId: order.id, paidAmount, expected: order.total_amount, paidCurrency });
+  if (
+    !isValidPaymentAmount(paidAmount, Number(order.total_amount), paidCurrency, order.currency_id)
+  ) {
+    console.error("Amount or currency mismatch", {
+      orderId: order.id,
+      paidAmount,
+      expected: order.total_amount,
+      paidCurrency,
+    });
     return { confirmed: false, status: "amount_mismatch" };
   }
 
@@ -244,7 +247,11 @@ export async function confirmMercadoPagoPayment(paymentId: string): Promise<{
     return { confirmed: true, status: "approved" };
   }
 
-  const productInfo = order.products as { slug: string; name: string; duration_days: number } | null;
+  const productInfo = order.products as {
+    slug: string;
+    name: string;
+    duration_days: number;
+  } | null;
   const durationDays = productInfo?.duration_days ?? 1;
   const expiresAt = new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString();
 

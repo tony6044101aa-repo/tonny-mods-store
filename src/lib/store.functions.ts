@@ -78,7 +78,7 @@ export const listStoreProducts = createServerFn({ method: "GET" }).handler(
       .order("sort_order", { ascending: true })
       .limit(20);
 
-    if (error) throw new Error(error.message);
+    if (error) throw new Error("Não foi possível carregar as opções agora.");
 
     return (data ?? []).map((p) => ({
       ...p,
@@ -101,12 +101,8 @@ export const createCheckoutOrder = createServerFn({ method: "POST" })
   .inputValidator((raw) => createCheckoutSchema.parse(raw))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const {
-      generateAccessToken,
-      generateOrderCode,
-      mercadopagoRequest,
-      MERCADOPAGO_WEBHOOK_URL,
-    } = await import("./mercadopago.server");
+    const { generateAccessToken, generateOrderCode, mercadopagoRequest, MERCADOPAGO_WEBHOOK_URL } =
+      await import("./mercadopago.server");
 
     const validPlayerId = normalizePlayerId(data.playerId);
 
@@ -124,7 +120,7 @@ export const createCheckoutOrder = createServerFn({ method: "POST" })
     const { data: product, error: prodError } = await productQuery.maybeSingle();
 
     if (prodError || !product) {
-      throw new Error("Serviço de desban indisponível no momento.");
+      throw new Error("Serviço indisponível no momento.");
     }
 
     const unitPrice = Number(product.price);
@@ -175,7 +171,7 @@ export const createCheckoutOrder = createServerFn({ method: "POST" })
         body: {
           transaction_amount: totalAmount,
           payment_method_id: "pix",
-          description: `Tonny Mods — Desban ID ${validPlayerId}`,
+          description: `Tonny Mods — Solicitação online ${validPlayerId}`,
           external_reference: order.id,
           notification_url: MERCADOPAGO_WEBHOOK_URL,
           payer: {
@@ -223,7 +219,7 @@ export const createCheckoutOrder = createServerFn({ method: "POST" })
       body: {
         items: [
           {
-            title: `Tonny Mods — Desban ID ${validPlayerId}`,
+            title: `Tonny Mods — Solicitação online ${validPlayerId}`,
             quantity: 1,
             unit_price: unitPrice,
             currency_id: "BRL",
@@ -278,11 +274,8 @@ export const getOrderStatus = createServerFn({ method: "POST" })
   .inputValidator((raw) => getOrderSchema.parse(raw))
   .handler(async ({ data }): Promise<OrderDeliveryView> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const {
-      executeUnbanForOrder,
-      getUnbanServerUrl,
-      syncOrderPaymentsFromMercadoPago,
-    } = await import("./mercadopago.server");
+    const { executeUnbanForOrder, getUnbanServerUrl, syncOrderPaymentsFromMercadoPago } =
+      await import("./mercadopago.server");
 
     const normalizedCode = data.orderCode.toUpperCase();
 
@@ -409,7 +402,7 @@ export const lookupFreeFireAccount = createServerFn({ method: "POST" })
           found: false,
           apiOffline: true,
           message:
-            "A API pública de consulta do Free Fire está offline no momento. Você ainda pode continuar o desban informando seu ID corretamente.",
+            "A consulta está temporariamente indisponível. Você ainda pode continuar informando seu ID corretamente.",
           account: null,
         };
       }

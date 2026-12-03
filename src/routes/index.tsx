@@ -39,17 +39,15 @@ const productsQueryOptions = queryOptions({
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Tonny Mods — Desban por ID" },
+      { title: "Tonny Mods — Atendimento digital" },
       {
         name: "description",
-        content:
-          "Desbanimento por ID do Free Fire com pagamento via Mercado Pago e processamento automático sem APK.",
+        content: "Atendimento digital para solicitações relacionadas à conta Free Fire.",
       },
-      { property: "og:title", content: "Tonny Mods — Desban por ID" },
+      { property: "og:title", content: "Tonny Mods — Atendimento digital" },
       {
         property: "og:description",
-        content:
-          "Desbanimento por ID do Free Fire com pagamento via Mercado Pago e processamento automático sem APK.",
+        content: "Atendimento digital para solicitações relacionadas à conta Free Fire.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -93,7 +91,7 @@ function StorefrontPage() {
       if (res.found && res.account) {
         toast.success(`Conta encontrada: ${res.account.nickname}`);
       } else if (res.apiOffline) {
-        toast.warning("API de consulta do Free Fire offline no momento.");
+        toast.warning("A consulta está temporariamente indisponível.");
       } else {
         toast.error(res.message);
       }
@@ -154,7 +152,7 @@ function StorefrontPage() {
         search: { token: result.accessToken },
       });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Erro ao gerar pagamento no Mercado Pago.");
+      toast.error(err instanceof Error ? err.message : "Erro ao gerar o pagamento.");
     } finally {
       setSubmitting(false);
     }
@@ -167,28 +165,26 @@ function StorefrontPage() {
       <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
         <div className="mb-8 flex flex-col items-center gap-3 text-center">
           <p className="text-xs font-semibold tracking-widest text-primary uppercase">
-            Processamento automático • Sem APK
+            Atendimento digital
           </p>
           <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-foreground sm:text-6xl">
-            Desban por ID
+            Solicitação online
           </h1>
           <p className="max-w-md text-sm text-muted-foreground">
-            Digite o ID da sua conta Free Fire, pague o valor fixo de {formatBRL(fixedPrice)} no
-            Mercado Pago e libere o desban pelo site sem instalar nenhum APK.
+            Informe os dados solicitados, confirme o pagamento de {formatBRL(fixedPrice)} e
+            acompanhe o status da solicitação pelo site.
           </p>
         </div>
 
         <section className="mx-auto max-w-xl rounded-2xl border border-border bg-card/95 p-6 sm:p-8">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-border pb-5">
+          <div className="mb-6 flex flex-col items-center gap-3 border-b border-border pb-5 text-center">
             <div>
               <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-foreground">
-                {unbanProduct?.name ?? "DESBAN POR ID"}
+                SOLICITAÇÃO ONLINE
               </h2>
-              <p className="text-xs text-muted-foreground">
-                Via localConfig.json • Liberação automática após pagamento
-              </p>
+              <p className="text-xs text-muted-foreground">Acompanhamento digital da solicitação</p>
             </div>
-            <div className="text-right">
+            <div className="text-center">
               {originalPrice > fixedPrice && (
                 <p className="text-xs text-muted-foreground line-through">
                   {formatBRL(originalPrice)}
@@ -330,7 +326,7 @@ function StorefrontPage() {
             </div>
 
             <div className="space-y-2">
-              <Label>Forma de pagamento (Mercado Pago)</Label>
+              <Label>Forma de pagamento</Label>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -377,14 +373,14 @@ function StorefrontPage() {
               ) : (
                 <>
                   <CreditCard className="h-4 w-4" />
-                  Pagar no Mercado Pago — {formatBRL(fixedPrice)}
+                  Confirmar pagamento — {formatBRL(fixedPrice)}
                 </>
               )}
             </Button>
 
             <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
               <ShieldCheck className="h-3.5 w-3.5 text-success" />
-              Pagamento seguro pelo Mercado Pago • Sem entrega de APK
+              Pagamento processado por provedor autorizado
             </p>
           </form>
         </section>
@@ -392,27 +388,27 @@ function StorefrontPage() {
         <section className="mx-auto mt-10 grid max-w-xl grid-cols-1 gap-4 text-center sm:grid-cols-3">
           <div className="space-y-1">
             <p className="font-[family-name:var(--font-display)] text-lg font-bold text-foreground">
-              1. Digite o ID
+              1. Informe seus dados
             </p>
             <p className="text-xs text-muted-foreground">
-              Informe e verifique o UID da conta Free Fire.
+              Preencha os dados solicitados e confira se estão corretos.
             </p>
           </div>
           <div className="space-y-1">
             <p className="font-[family-name:var(--font-display)] text-lg font-bold text-foreground">
-              2. Pague {formatBRL(fixedPrice)}
+              2. Confirme o pagamento
             </p>
             <p className="text-xs text-muted-foreground">
-              Pix na hora ou cartão via Mercado Pago.
+              Escolha uma forma de pagamento disponível.
             </p>
           </div>
           <div className="space-y-1">
             <p className="flex items-center justify-center gap-1 font-[family-name:var(--font-display)] text-lg font-bold text-foreground">
               <CheckCircle2 className="h-4 w-4 text-success" />
-              3. Desban liberado
+              3. Acompanhe o status
             </p>
             <p className="text-xs text-muted-foreground">
-              Disparo automático + localConfig.json pronto, sem APK.
+              Consulte o andamento diretamente nesta página.
             </p>
           </div>
         </section>

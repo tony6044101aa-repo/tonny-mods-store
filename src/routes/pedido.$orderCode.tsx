@@ -18,11 +18,7 @@ import { StoreHeader } from "@/components/StoreHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  getOrderStatus,
-  retryUnbanOrder,
-  type OrderDeliveryView,
-} from "@/lib/store.functions";
+import { getOrderStatus, retryUnbanOrder, type OrderDeliveryView } from "@/lib/store.functions";
 import { formatBRL } from "@/lib/store-utils";
 
 export const Route = createFileRoute("/pedido/$orderCode")({
@@ -37,15 +33,15 @@ export const Route = createFileRoute("/pedido/$orderCode")({
   },
   head: ({ params }) => ({
     meta: [
-      { title: `Desban ${params.orderCode} — Tonny Mods` },
+      { title: `Solicitação ${params.orderCode} — Tonny Mods` },
       {
         name: "description",
-        content: "Acompanhe seu pagamento no Mercado Pago e o processamento do desban por ID.",
+        content: "Acompanhe o status da sua solicitação online.",
       },
-      { property: "og:title", content: `Desban ${params.orderCode} — Tonny Mods` },
+      { property: "og:title", content: `Solicitação ${params.orderCode} — Tonny Mods` },
       {
         property: "og:description",
-        content: "Acompanhe seu pagamento no Mercado Pago e o processamento do desban por ID.",
+        content: "Acompanhe o status da sua solicitação online.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -121,12 +117,12 @@ function OrderDeliveryPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "localConfig.json";
+    a.download = "dados-da-solicitacao.json";
     document.body.appendChild(a);
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    toast.success("Arquivo localConfig.json baixado!");
+    toast.success("Arquivo da solicitação baixado!");
   }
 
   async function handleRetryUnban() {
@@ -151,12 +147,12 @@ function OrderDeliveryPage() {
           : prev,
       );
       if (res.status === "completed") {
-        toast.success("Solicitação de desban reenviada com sucesso!");
+        toast.success("Solicitação reenviada com sucesso!");
       } else {
-        toast.error("O servidor de desban retornou uma falha temporária.");
+        toast.error("A solicitação não pôde ser concluída agora.");
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Erro ao reenviar desban.");
+      toast.error(err instanceof Error ? err.message : "Erro ao reenviar a solicitação.");
     } finally {
       setRetryingUnban(false);
     }
@@ -181,7 +177,7 @@ function OrderDeliveryPage() {
               Pedido {orderCode}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Informe o e-mail usado na compra para acompanhar seu desban por ID.
+              Informe o e-mail usado na compra para acompanhar sua solicitação.
             </p>
             <form
               className="mt-4 space-y-3"
@@ -268,7 +264,7 @@ function OrderDeliveryPage() {
                       {order.pixQrCodeBase64 && (
                         <img
                           src={`data:image/png;base64,${order.pixQrCodeBase64}`}
-                          alt="QR Code Pix Mercado Pago"
+                          alt="QR Code Pix"
                           className="h-52 w-52 rounded-xl bg-foreground p-2"
                         />
                       )}
@@ -276,18 +272,23 @@ function OrderDeliveryPage() {
                         Escaneie o QR Code no app do seu banco ou copie o código Pix abaixo
                       </p>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        Assim que o pagamento cair, o desban do ID{" "}
+                        Assim que o pagamento for confirmado, a solicitação do ID{" "}
                         <span className="font-mono font-semibold text-foreground">
                           {order.playerId ?? "informado"}
                         </span>{" "}
-                        é processado automaticamente aqui.
+                        será atualizada nesta página.
                       </p>
                     </div>
 
                     <div className="space-y-2">
                       <Label htmlFor="pix-copy">Pix Copia e Cola</Label>
                       <div className="flex gap-2">
-                        <Input id="pix-copy" readOnly value={order.pixQrCode} className="font-mono text-xs" />
+                        <Input
+                          id="pix-copy"
+                          readOnly
+                          value={order.pixQrCode}
+                          className="font-mono text-xs"
+                        />
                         <Button
                           type="button"
                           variant="secondary"
@@ -303,7 +304,7 @@ function OrderDeliveryPage() {
                 ) : (
                   <div className="rounded-xl border border-border bg-background/60 p-5 text-center">
                     <p className="text-sm text-foreground">
-                      Aguardando a confirmação do seu pagamento pelo Mercado Pago.
+                      Aguardando a confirmação do seu pagamento.
                     </p>
                   </div>
                 )}
@@ -315,7 +316,7 @@ function OrderDeliveryPage() {
                   className="tonny-cta-shadow h-11 w-full gap-2 font-semibold"
                 >
                   <RefreshCw className={`h-4 w-4 ${checking ? "animate-spin" : ""}`} />
-                  {checking ? "Verificando no Mercado Pago..." : "Já paguei — Verificar agora"}
+                  {checking ? "Verificando pagamento..." : "Já paguei — Verificar agora"}
                 </Button>
               </div>
             )}
@@ -327,7 +328,7 @@ function OrderDeliveryPage() {
                     <div className="flex items-center gap-2">
                       <ShieldCheck className="h-5 w-5 text-success" />
                       <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-foreground">
-                        Desban por ID
+                        Solicitação online
                       </h2>
                     </div>
                     <span
@@ -340,7 +341,7 @@ function OrderDeliveryPage() {
                       }`}
                     >
                       {order.unbanStatus === "completed"
-                        ? "Enviado ao servidor"
+                        ? "Concluído"
                         : order.unbanStatus === "failed"
                           ? "Falha temporária"
                           : "Processando"}
@@ -353,11 +354,6 @@ function OrderDeliveryPage() {
                       <p className="font-mono text-xl font-bold tracking-wider text-foreground">
                         {order.playerId ?? "—"}
                       </p>
-                      {order.unbanResponse && (
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          Retorno do servidor: {order.unbanResponse}
-                        </p>
-                      )}
                     </div>
                     <Button
                       type="button"
@@ -378,13 +374,11 @@ function OrderDeliveryPage() {
                     <div className="flex items-center gap-2">
                       <FileJson className="h-5 w-5 text-success" />
                       <p className="text-sm font-semibold text-foreground">
-                        Arquivo localConfig.json liberado (sem APK)
+                        Arquivo da solicitação disponível
                       </p>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      Se o jogo solicitar a configuração local no aparelho, baixe o arquivo abaixo e
-                      cole na pasta <span className="font-mono text-foreground">files/</span> do
-                      Free Fire — nenhum APK precisa ser instalado.
+                      Baixe o arquivo abaixo para consultar os dados da sua solicitação.
                     </p>
                     <div className="flex flex-col gap-2 sm:flex-row">
                       <Button
@@ -393,16 +387,16 @@ function OrderDeliveryPage() {
                         className="tonny-cta-shadow h-11 flex-1 gap-2 font-semibold"
                       >
                         <Download className="h-4 w-4" />
-                        Baixar localConfig.json
+                        Baixar arquivo
                       </Button>
                       <Button
                         type="button"
                         variant="secondary"
-                        onClick={() => void copyText(order.localConfigJson!, "localConfig.json")}
+                        onClick={() => void copyText(order.localConfigJson!, "Arquivo")}
                         className="h-11 gap-1.5"
                       >
                         <Copy className="h-4 w-4" />
-                        Copiar JSON
+                        Copiar dados
                       </Button>
                     </div>
                   </div>

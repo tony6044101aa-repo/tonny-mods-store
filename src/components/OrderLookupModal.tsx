@@ -3,7 +3,13 @@ import { useNavigate } from "@tanstack/react-router";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -79,16 +85,18 @@ export function OrderLookupModal({ open, onClose }: OrderLookupModalProps) {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-[family-name:var(--font-display)] text-2xl font-bold">
             <ShieldCheck className="h-5 w-5 text-primary" />
-            Meus Pedidos de Desban
+            Minhas solicitações
           </DialogTitle>
           <DialogDescription>
-            Consulte seu pedido para acompanhar o desban ou baixar o arquivo localConfig.json novamente.
+            Consulte seu pedido para acompanhar o status ou baixar os dados novamente.
           </DialogDescription>
         </DialogHeader>
 
         {recentOrders.length > 0 && (
           <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">Compras recentes neste aparelho</p>
+            <p className="text-xs font-medium text-muted-foreground">
+              Compras recentes neste aparelho
+            </p>
             <div className="space-y-1.5">
               {recentOrders.slice(0, 4).map((item) => (
                 <button
@@ -107,7 +115,7 @@ export function OrderLookupModal({ open, onClose }: OrderLookupModalProps) {
                   <div>
                     <p className="font-semibold text-foreground">{item.orderCode}</p>
                     <p className="text-xs text-muted-foreground">
-                      {item.playerId ? `ID ${item.playerId}` : "Desban por ID"}
+                      {item.playerId ? `ID ${item.playerId}` : "Solicitação online"}
                     </p>
                   </div>
                   <ArrowRight className="h-4 w-4 text-muted-foreground" />
@@ -140,7 +148,7 @@ export function OrderLookupModal({ open, onClose }: OrderLookupModalProps) {
             />
           </div>
           <Button type="submit" className="w-full font-semibold">
-            Consultar meu desban
+            Consultar minha solicitação
           </Button>
         </form>
       </DialogContent>
